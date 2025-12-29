@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logi Systemu SZE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #000;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        header {
+            background: #003300;
+            padding: 20px;
+            border-bottom: 2px solid #00ff00;
+        }
+        
+        h1 {
+            color: #00ff00;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #00ff00;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #00cc00;
+            margin-bottom: 15px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #002200;
+            border-bottom: 1px solid #00ff00;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .btn {
+            background: #003300;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 15px #00ff00;
+        }
+        
+        .lines-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .lines-selector select {
+            background: #003300;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 5px;
+            border-radius: 5px;
+        }
+        
+        .log-content {
+            padding: 20px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 70vh;
+            overflow-y: auto;
+            background: #000;
+        }
+        
+        .log-line {
+            padding: 5px 10px;
+            margin-bottom: 2px;
+            border-left: 3px solid transparent;
+        }
+        
+        .log-line:hover {
+            background: #002200;
+        }
+        
+        .log-line.info {
+            border-left-color: #00ff00;
+            color: #00ff00;
+        }
+        
+        .log-line.warning {
+            border-left-color: #ffff00;
+            color: #ffff00;
+        }
+        
+        .log-line.error {
+            border-left-color: #ff0000;
+            color: #ff0000;
+        }
+        
+        .log-line.debug {
+            border-left-color: #888;
+            color: #888;
+        }
+        
+        .timestamp {
+            color: #00ccff;
+        }
+        
+        .level {
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin: 0 10px;
+        }
+        
+        .level.INFO {
+            background: #003300;
+            color: #00ff00;
+        }
+        
+        .level.WARNING {
+            background: #333300;
+            color: #ffff00;
+        }
+        
+        .level.ERROR {
+            background: #330000;
+            color: #ff0000;
+        }
+        
+        .level.DEBUG {
+            background: #222;
+            color: #888;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            color: #00cc00;
+            border-top: 1px solid #00ff00;
+            font-size: 0.9em;
+        }
+        
+        .auto-refresh {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .auto-refresh input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #00ff00;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .log-content {
+                font-size: 0.9em;
+                padding: 10px;
+            }
+            
+            .timestamp, .level {
+                display: block;
+                margin: 2px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 LOGI SYSTEMU SZE</h1>
+            <div class="subtitle">Plik: {{ log_file }} | Wyświetlane linie: {{ lines }}</div>
+        </header>
+        
+        <div class="controls">
+            <div>
+                <a href="/" class="btn">← Powrót do Dashboard</a>
+            </div>
+            
+            <div class="lines-selector">
+                <span>Pokaż linii:</span>
+                <select onchange="window.location.href='/logs?lines=' + this.value">
+                    <option value="50" {% if lines == 50 %}selected{% endif %}>50</option>
+                    <option value="100" {% if lines == 100 %}selected{% endif %}>100</option>
+                    <option value="200" {% if lines == 200 %}selected{% endif %}>200</option>
+                    <option value="500" {% if lines == 500 %}selected{% endif %}>500</option>
+                    <option value="1000" {% if lines == 1000 %}selected{% endif %}>1000</option>
+                </select>
+                
+                <button class="btn" onclick="location.reload()">↻ Odśwież</button>
+            </div>
+            
+            <div class="auto-refresh">
+                <label>
+                    <input type="checkbox" id="autoRefresh" onchange="toggleAutoRefresh()">
+                    Auto-odśwież (30s)
+                </label>
+            </div>
+        </div>
+        
+        <div class="log-content" id="logContent">
+            {% for line in logs|reverse %}
+                {% set line_str = line|string %}
+                <div class="log-line 
+                    {% if 'ERROR' in line_str %}error
+                    {% elif 'WARNING' in line_str %}warning
+                    {% elif 'DEBUG' in line_str %}debug
+                    {% else %}info{% endif %}">
+                    
+                    {% if ' - ' in line_str %}
+                        {% set parts = line_str.split(' - ') %}
+                        {% if parts|length >= 3 %}
+                            <span class="timestamp">{{ parts[0] }}</span>
+                            {% if parts[1] in ['INFO', 'WARNING', 'ERROR', 'DEBUG'] %}
+                                <span class="level {{ parts[1] }}">{{ parts[1] }}</span>
+                                <span>{{ parts[2:]|join(' - ') }}</span>
+                            {% else %}
+                                <span class="level INFO">INFO</span>
+                                <span>{{ parts[1:]|join(' - ') }}</span>
+                            {% endif %}
+                        {% else %}
+                            <span>{{ line_str }}</span>
+                        {% endif %}
+                    {% else %}
+                        <span>{{ line_str }}</span>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="log-line info">Brak logów do wyświetlenia</div>
+            {% endfor %}
+        </div>
+        
+        <footer>
+            <p>System logowania SZE | Ostatnie {{ lines }} linii | 
+               <span id="currentTime"></span></p>
+        </footer>
+    </div>
+    
+    <script>
+        // Przewiń do dołu
+        window.onload = function() {
+            const logContent = document.getElementById('logContent');
+            logContent.scrollTop = logContent.scrollHeight;
+            
+            // Aktualny czas
+            updateTime();
+            setInterval(updateTime, 1000);
+        };
+        
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = 
+                now.toLocaleString('pl-PL');
+        }
+        
+        // Auto-odświeżanie
+        let refreshInterval;
+        
+        function toggleAutoRefresh() {
+            const checkbox = document.getElementById('autoRefresh');
+            
+            if (checkbox.checked) {
+                refreshInterval = setInterval(() => {
+                    location.reload();
+                }, 30000); // 30 sekund
+                console.log('Auto-odświeżanie włączone');
+            } else {
+                if (refreshInterval) {
+                    clearInterval(refreshInterval);
+                    console.log('Auto-odświeżanie wyłączone');
+                }
+            }
+        }
+        
+        // Skróty klawiaturowe
+        document.addEventListener('keydown', function(e) {
+            // R - refresh
+            if (e.key === 'r' || e.key === 'R') {
+                location.reload();
+            }
+            // H - home
+            if (e.key === 'h' || e.key === 'H') {
+                window.location.href = '/';
+            }
+            // ESC - toggle auto-refresh
+            if (e.key === 'Escape') {
+                const checkbox = document.getElementById('autoRefresh');
+                checkbox.checked = !checkbox.checked;
+                toggleAutoRefresh();
+            }
+        });
+    </script>
+</body>
+</html>
